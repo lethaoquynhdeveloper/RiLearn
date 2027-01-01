@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RiLearn - Học & Kiểm tra từ vựng tiếng Anh</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Quicksand -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Quicksand', 'sans-serif'],
+          },
+          colors: {
+            rosepink: {
+              50: '#fff1f5',
+              100: '#ffe4ec',
+              200: '#fecdd9',
+              300: '#fda4bc',
+              400: '#fb7196',
+              500: '#f43f74',
+              600: '#e11d5c',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(135deg, #fff0f6 0%, #fce7f3 40%, #fae8ff 100%);
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 182, 210, 0.65);
+      box-shadow: 0 18px 45px -16px rgba(244, 63, 116, 0.16);
+    }
+    .btn-pink {
+      background: linear-gradient(135deg, #fb7196 0%, #f43f74 100%);
+      box-shadow: 0 10px 22px -8px rgba(244, 63, 116, 0.5);
+      transition: all 0.2s ease;
+    }
+    .btn-pink:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 26px -8px rgba(244, 63, 116, 0.6);
+    }
+    .btn-pink:active {
+      transform: translateY(0px) scale(0.98);
+    }
+    .home-card {
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .home-card:hover {
+      transform: translateY(-5px);
+      border-color: #fb7196;
+      box-shadow: 0 22px 40px -15px rgba(244, 63, 116, 0.25);
+    }
+    .option-btn {
+      transition: all 0.18s ease;
+    }
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #fb7196;
+      background-color: #fff1f5;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(6deg); }
+    }
+    .float-bg {
+      animation: floatSlow 6s ease-in-out infinite;
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .pop-in {
+      animation: popIn 0.28s ease-out forwards;
+    }
+    /* Highlight vocab words inside stories */
+    .vocab-hl {
+      background-color: #ffe4ec;
+      color: #be1249;
+      font-weight: 700;
+      padding: 0 4px;
+      border-radius: 6px;
+      border-bottom: 1.5px dashed #fb7196;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .vocab-hl:hover {
+      background-color: #fecdd9;
+    }
+    /* Flag icon fix for Windows PC */
+    .flag-icon {
+      width: 18px;
+      height: 13px;
+      object-fit: cover;
+      border-radius: 2px;
+      display: inline-block;
+      vertical-align: middle;
+      box-shadow: 0 0 1px rgba(0, 0, 0, 0.2);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #ffe4ec; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #fda4bc; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #fb7196; }
+  </style>
+</head>
+<body class="text-rose-950 antialiased selection:bg-pink-200 selection:text-rose-900 overflow-x-hidden">
+
+  <!-- Decorative pastel background blobs -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-pink-300/30 blur-3xl float-bg"></div>
+    <div class="absolute top-1/2 -right-20 w-80 h-80 rounded-full bg-fuchsia-200/35 blur-3xl float-bg" style="animation-delay: 2s;"></div>
+    <div class="absolute -bottom-20 left-1/3 w-72 h-72 rounded-full bg-rose-200/40 blur-3xl float-bg" style="animation-delay: 4s;"></div>
+  </div>
+
+  <!-- Compact Header -->
+  <header class="w-full max-w-4xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+    <button onclick="navigate('homeScreen')" class="flex items-center gap-2.5 group focus:outline-none">
+      <div class="w-10 h-10 rounded-2xl btn-pink flex items-center justify-center text-white font-bold text-xl shadow-md">
+        R
+      </div>
+      <div class="text-left">
+        <div class="text-xl font-bold tracking-tight text-rose-600 group-hover:text-rose-500 transition">RiLearn</div>
+      </div>
+    </button>
+
+    <div class="flex items-center gap-2">
+      <!-- BGM Toggle -->
+      <button id="bgmToggleBtn" onclick="toggleBGM()" title="Bật/Tắt nhạc nền"
+        class="px-3 py-2 rounded-2xl bg-white/85 hover:bg-white border border-pink-200 text-rose-600 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
+        <span id="bgmIcon">🎵</span>
+        <span class="hidden sm:inline" id="bgmLabel">Nhạc: Tắt</span>
+      </button>
+
+      <!-- Sound / Voice Toggle -->
+      <button id="sfxToggleBtn" onclick="toggleSFX()" title="Bật/Tắt âm thanh"
+        class="px-3 py-2 rounded-2xl bg-white/85 hover:bg-white border border-pink-200 text-rose-600 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
+        <span id="sfxIcon">🔊</span>
+        <span class="hidden sm:inline" id="sfxLabel">Âm: Bật</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main SPA Container -->
+  <main class="w-full max-w-4xl mx-auto px-4 py-4 pb-14">
+
+    <!-- ==================== 1. HOME SCREEN ==================== -->
+    <section id="homeScreen" class="pop-in">
+      <div class="text-center mb-8 mt-2 sm:mt-4">
+        <h1 class="text-4xl sm:text-5xl font-bold text-rose-600 tracking-tight">RiLearn</h1>
+        <p class="text-sm sm:text-base text-rose-700/85 mt-2.5 font-medium">
+          Luyện phản xạ nhanh và ghi nhớ từ vựng.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <!-- Card 1: Quiz -->
+        <button onclick="navigate('quizSetupScreen')" class="home-card glass-card rounded-3xl p-6 text-left flex flex-col justify-between group focus:outline-none">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-500 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+              ⚡
+            </div>
+            <h2 class="text-xl font-bold text-rose-900 mb-1.5">Kiểm tra từ vựng</h2>
+            <p class="text-sm text-rose-700/80 leading-relaxed">
+              Đếm ngược 5s / câu, trắc nghiệm Anh-Việt / Việt-Anh.
+            </p>
+          </div>
+          <div class="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-rose-500 group-hover:translate-x-1 transition">
+            <span>Bắt đầu ngay</span> <span>→</span>
+          </div>
+        </button>
+
+        <!-- Card 2: Study by Unit -->
+        <button onclick="openStudyScreen()" class="home-card glass-card rounded-3xl p-6 text-left flex flex-col justify-between group focus:outline-none">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-pink-100 text-pink-500 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+              📚
+            </div>
+            <h2 class="text-xl font-bold text-rose-900 mb-1.5">Học từ vựng theo Unit</h2>
+            <p class="text-sm text-rose-700/80 leading-relaxed">
+              Chọn Unit 1 hoặc Unit 2, có phát âm Anh-Anh / Anh-Mỹ, giải thích nghĩa và ví dụ.
+            </p>
+          </div>
+          <div class="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-rose-500 group-hover:translate-x-1 transition">
+            <span>Mở danh sách từ</span> <span>→</span>
+          </div>
+        </button>
+
+        <!-- Card 3: Bilingual Stories -->
+        <button onclick="openStoriesScreen()" class="home-card glass-card rounded-3xl p-6 text-left flex flex-col justify-between group focus:outline-none">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-fuchsia-100 text-fuchsia-500 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+              📖
+            </div>
+            <h2 class="text-xl font-bold text-rose-900 mb-1.5">Đọc truyện song ngữ</h2>
+            <p class="text-sm text-rose-700/80 leading-relaxed">
+              Mỗi truyện được viết theo từ vựng của từng Unit, có nút nghe UK/US.
+            </p>
+          </div>
+          <div class="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-rose-500 group-hover:translate-x-1 transition">
+            <span>Đọc truyện</span> <span>→</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2A. QUIZ SETUP SCREEN ==================== -->
+    <section id="quizSetupScreen" class="hidden glass-card rounded-3xl p-6 sm:p-8 max-w-2xl mx-auto pop-in">
+      <div class="flex items-center justify-between mb-5">
+        <button onclick="navigate('homeScreen')" class="text-sm font-bold text-rose-500 hover:text-rose-700 flex items-center gap-1 transition">
+          ← Trang chủ
+        </button>
+        <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Kiểm tra từ vựng</span>
+      </div>
+
+      <div class="text-center mb-6">
+        <h2 class="text-2xl sm:text-3xl font-bold text-rose-900">Cấu hình bài kiểm tra</h2>
+      </div>
+
+      <!-- Setting: Deck Selection -->
+      <div class="mb-5">
+        <label class="block text-sm font-bold text-rose-800 mb-2">1. Chọn bộ từ vựng</label>
+        <div class="grid grid-cols-3 gap-2.5" id="deckSelector">
+          <button type="button" data-deck="all" class="deck-btn active-opt p-3 rounded-2xl border-2 text-left transition">
+            <div class="font-bold text-sm text-rose-900">Tất cả</div>
+            <div class="text-xs text-rose-500 font-semibold" id="count-all">0 từ</div>
+          </button>
+          <button type="button" data-deck="unit1" class="deck-btn p-3 rounded-2xl border-2 text-left transition">
+            <div class="font-bold text-sm text-rose-900">Unit 1</div>
+            <div class="text-xs text-rose-500 font-semibold" id="count-unit1">0 từ</div>
+          </button>
+          <button type="button" data-deck="unit2" class="deck-btn p-3 rounded-2xl border-2 text-left transition">
+            <div class="font-bold text-sm text-rose-900">Unit 2</div>
+            <div class="text-xs text-rose-500 font-semibold" id="count-unit2">0 từ</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode Selection -->
+      <div class="mb-5">
+        <label class="block text-sm font-bold text-rose-800 mb-2">2. Chọn chế độ kiểm tra</label>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button type="button" data-mode="en-vi" class="mode-btn p-3.5 rounded-2xl border-2 text-center transition">
+            <div class="text-lg mb-1 flex items-center justify-center gap-1.5">
+              <img src="https://flagcdn.com/w40/gb.png" alt="UK" class="flag-icon" />
+              <span>→</span>
+              <img src="https://flagcdn.com/w40/vn.png" alt="VN" class="flag-icon" />
+            </div>
+            <div class="font-bold text-sm text-rose-900">Anh → Việt</div>
+          </button>
+          <button type="button" data-mode="vi-en" class="mode-btn p-3.5 rounded-2xl border-2 text-center transition">
+            <div class="text-lg mb-1 flex items-center justify-center gap-1.5">
+              <img src="https://flagcdn.com/w40/vn.png" alt="VN" class="flag-icon" />
+              <span>→</span>
+              <img src="https://flagcdn.com/w40/gb.png" alt="UK" class="flag-icon" />
+            </div>
+            <div class="font-bold text-sm text-rose-900">Việt → Anh</div>
+          </button>
+          <button type="button" data-mode="mixed" class="mode-btn p-3.5 rounded-2xl border-2 text-center transition">
+            <div class="text-lg mb-0.5">🔀</div>
+            <div class="font-bold text-sm text-rose-900">Hỗn hợp</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Question Count -->
+      <div class="mb-7">
+        <label class="block text-sm font-bold text-rose-800 mb-2">3. Số lượng câu hỏi</label>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" data-count="10" class="count-btn p-3 rounded-2xl border-2 font-bold text-sm text-rose-900 transition">10 câu</button>
+          <button type="button" data-count="20" class="count-btn p-3 rounded-2xl border-2 font-bold text-sm text-rose-900 transition">20 câu</button>
+          <button type="button" data-count="all" class="count-btn p-3 rounded-2xl border-2 font-bold text-sm text-rose-900 transition">Tất cả</button>
+        </div>
+      </div>
+
+      <button onclick="startQuiz()" class="w-full py-4 rounded-2xl btn-pink text-white font-bold text-lg tracking-wide flex items-center justify-center gap-2">
+        <span>Bắt đầu kiểm tra</span> <span>✨</span>
+      </button>
+    </section>
+
+    <!-- ==================== 2B. QUIZ PLAYING SCREEN ==================== -->
+    <section id="quizScreen" class="hidden glass-card rounded-3xl p-5 sm:p-8 max-w-2xl mx-auto pop-in">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <button onclick="navigate('quizSetupScreen')" class="px-2.5 py-1 rounded-full bg-white hover:bg-pink-50 border border-pink-200 text-rose-500 text-xs font-bold transition">
+            ← Thoát
+          </button>
+          <span class="px-3 py-1 rounded-full bg-pink-100 text-rose-700 text-xs sm:text-sm font-bold">
+            Câu <span id="qIndex">1</span> / <span id="qTotal">10</span>
+          </span>
+          <span id="qDirectionBadge" class="px-2.5 py-1 rounded-full bg-fuchsia-100 text-fuchsia-700 text-xs font-bold">
+            EN → VI
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3 text-sm font-bold">
+          <span class="text-emerald-600 flex items-center gap-1">✅ <span id="scoreRight">0</span></span>
+          <span class="text-rose-500 flex items-center gap-1">❌ <span id="scoreWrong">0</span></span>
+        </div>
+      </div>
+
+      <!-- 5s Timer Bar -->
+      <div class="mb-6">
+        <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+          <span class="text-rose-500">Thời gian còn lại</span>
+          <span id="timerNumber" class="text-rose-600 text-sm font-extrabold">5.0s</span>
+        </div>
+        <div class="w-full h-3 bg-pink-100 rounded-full overflow-hidden shadow-inner">
+          <div id="timerBar" class="h-full rounded-full bg-gradient-to-r from-pink-400 to-rose-500 transition-all duration-75 ease-linear" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-gradient-to-br from-rose-50 to-pink-100/70 border border-pink-200/80 rounded-3xl p-6 sm:p-8 text-center mb-6">
+        <div class="text-xs font-bold uppercase tracking-wider text-rose-400 mb-2" id="qDeckTag">Unit 1</div>
+        <h2 id="questionWord" class="text-2xl sm:text-4xl font-bold text-rose-900 break-words leading-snug">...</h2>
+
+        <button id="replayAudioBtn" onclick="replayCurrentQuizAudio()"
+          class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-pink-50 border border-pink-200 text-rose-600 text-sm font-bold shadow-sm transition active:scale-95">
+          <span>🔊</span> <span>Nghe phát âm</span>
+        </button>
+      </div>
+
+      <!-- Options -->
+      <div id="optionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+
+      <!-- Feedback -->
+      <div id="feedbackBanner" class="hidden rounded-2xl p-3 text-center text-sm sm:text-base font-bold transition-all"></div>
+    </section>
+
+    <!-- ==================== 2C. QUIZ RESULT SCREEN ==================== -->
+    <section id="resultScreen" class="hidden glass-card rounded-3xl p-6 sm:p-8 max-w-2xl mx-auto pop-in">
+      <div class="text-center mb-6">
+        <div id="resultEmoji" class="text-5xl mb-2">🎉</div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-rose-900">Hoàn thành bài kiểm tra!</h2>
+        <p id="resultMessage" class="text-rose-600 font-semibold mt-1"></p>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+        <div class="bg-white/90 border border-pink-200 rounded-2xl p-4 text-center">
+          <div class="text-xs font-bold text-rose-400">Chính xác</div>
+          <div id="resAccuracy" class="text-2xl font-extrabold text-rose-600 mt-1">0%</div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center">
+          <div class="text-xs font-bold text-emerald-600">Đúng</div>
+          <div id="resRight" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+        </div>
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-center">
+          <div class="text-xs font-bold text-rose-500">Sai</div>
+          <div id="resWrong" class="text-2xl font-extrabold text-rose-500 mt-1">0</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center">
+          <div class="text-xs font-bold text-amber-600">Hết giờ</div>
+          <div id="resTimeout" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 mb-6">
+        <button id="retryWrongBtn" onclick="retryWrongWords()"
+          class="hidden flex-1 py-3.5 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-base transition border border-rose-200">
+          🔁 Làm lại các từ sai
+        </button>
+        <button onclick="startQuiz()"
+          class="flex-1 py-3.5 rounded-2xl btn-pink text-white font-bold text-base">
+          ✨ Chơi lại
+        </button>
+        <button onclick="navigate('homeScreen')"
+          class="flex-1 py-3.5 rounded-2xl bg-white hover:bg-pink-50 text-rose-600 font-bold text-base border border-pink-200 transition">
+          🏠 Về trang chủ
+        </button>
+      </div>
+
+      <div id="wrongListContainer" class="hidden">
+        <h3 class="text-base font-bold text-rose-900 mb-3 flex items-center gap-2">
+          <span>📝</span> Các từ cần ôn lại (<span id="wrongCountLabel">0</span>)
+        </h3>
+        <div id="wrongList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. STUDY BY UNIT SCREEN ==================== -->
+    <section id="studyScreen" class="hidden pop-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div class="flex items-center gap-3">
+          <button onclick="navigate('homeScreen')" class="px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white border border-pink-200 text-rose-500 text-sm font-bold transition shadow-sm">
+            ← Trang chủ
+          </button>
+          <h2 class="text-xl sm:text-2xl font-bold text-rose-900">Học từ vựng theo Unit</h2>
+        </div>
+
+        <!-- Unit Tabs -->
+        <div class="inline-flex bg-white/80 p-1 rounded-2xl border border-pink-200 shadow-sm self-start sm:self-auto">
+          <button id="studyTabUnit1" onclick="setStudyUnit('unit1')" class="px-4 py-1.5 rounded-xl text-sm font-bold transition">
+            Unit 1
+          </button>
+          <button id="studyTabUnit2" onclick="setStudyUnit('unit2')" class="px-4 py-1.5 rounded-xl text-sm font-bold transition">
+            Unit 2
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Box -->
+      <div class="mb-5 relative">
+        <input id="studySearchInput" type="text" oninput="renderStudyCards()"
+          placeholder="Tìm kiếm từ tiếng Anh hoặc nghĩa tiếng Việt..."
+          class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white/90 border-2 border-pink-200 focus:border-rose-400 focus:outline-none text-rose-900 font-medium placeholder:text-rose-300 shadow-sm transition" />
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-rose-400">🔍</span>
+      </div>
+
+      <!-- Flashcard Grid -->
+      <div id="studyCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== 4. BILINGUAL STORIES SCREEN ==================== -->
+    <section id="storiesScreen" class="hidden pop-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div class="flex items-center gap-3">
+          <button onclick="navigate('homeScreen')" class="px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white border border-pink-200 text-rose-500 text-sm font-bold transition shadow-sm">
+            ← Trang chủ
+          </button>
+          <h2 class="text-xl sm:text-2xl font-bold text-rose-900">Đọc truyện song ngữ</h2>
+        </div>
+
+        <!-- Default Accent Selector for Stories -->
+        <div class="inline-flex items-center gap-1.5 bg-white/80 p-1 rounded-2xl border border-pink-200 shadow-sm self-start sm:self-auto">
+          <span class="text-xs font-bold text-rose-400 pl-2">Giọng đọc:</span>
+          <button id="storyAccentUK" onclick="setStoryAccent('en-GB')" class="px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+            <img src="https://flagcdn.com/w40/gb.png" alt="UK" class="flag-icon" /> <span>UK</span>
+          </button>
+          <button id="storyAccentUS" onclick="setStoryAccent('en-US')" class="px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+            <img src="https://flagcdn.com/w40/us.png" alt="US" class="flag-icon" /> <span>US</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Story Selection Tabs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+        <button id="storyTab1" onclick="setStory('unit1')" class="p-3.5 rounded-2xl border-2 text-left font-bold transition">
+          <div class="text-xs uppercase tracking-wider opacity-75">Truyện Unit 1</div>
+          <div class="text-base">A Busy Afternoon</div>
+        </button>
+        <button id="storyTab2" onclick="setStory('unit2')" class="p-3.5 rounded-2xl border-2 text-left font-bold transition">
+          <div class="text-xs uppercase tracking-wider opacity-75">Truyện Unit 2</div>
+          <div class="text-base">Curious Friends</div>
+        </button>
+      </div>
+
+      <!-- Display Mode Toggle -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+        <div class="text-xs text-rose-600 font-semibold">
+          💡 Chạm vào các <span class="vocab-hl">từ màu hồng</span> để nghe phát âm nhanh.
+        </div>
+        <div class="inline-flex bg-white/80 p-1 rounded-2xl border border-pink-200 shadow-sm">
+          <button id="storyModeBi" onclick="setStoryMode('bilingual')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition">
+            Song ngữ (Anh - Việt)
+          </button>
+          <button id="storyModeEn" onclick="setStoryMode('en')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition">
+            Chỉ tiếng Anh
+          </button>
+        </div>
+      </div>
+
+      <!-- Story Paragraphs Container -->
+      <div id="storyContent" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Load Vocabulary & Stories Data -->
+  <script src="data.js"></script>
+
+  <script>
+    // ==================== GLOBAL STATE ====================
+    let selectedDeck = "all";
+    let selectedMode = "en-vi";
+    let selectedCount = "10";
+
+    let questions = [];
+    let currentIndex = 0;
+    let rightCount = 0;
+    let wrongCount = 0;
+    let timeoutCount = 0;
+    let wrongItems = [];
+    let currentDirection = "en-vi";
+    let isAnswered = false;
+
+    const QUESTION_TIME_MS = 5000;
+    let timeRemaining = QUESTION_TIME_MS;
+    let timerInterval = null;
+    let lastTickSecond = 5;
+    let nextQuestionTimeout = null;
+
+    // Study State
+    let studyUnit = "unit1";
+
+    // Story State
+    let activeStoryKey = "unit1";
+    let storyMode = "bilingual";
+    let storyAccent = "en-GB";
+
+    // Audio State
+    let bgmEnabled = false;
+    let sfxEnabled = true;
+    let audioCtx = null;
+    let bgmInterval = null;
+    let bgmStep = 0;
+
+    // ==================== NAVIGATION ====================
+    const ALL_SCREENS = ["homeScreen", "quizSetupScreen", "quizScreen", "resultScreen", "studyScreen", "storiesScreen"];
+
+    function navigate(screenId) {
+      clearQuizTimers();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      ALL_SCREENS.forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      document.getElementById(screenId).classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openStudyScreen() {
+      navigate("studyScreen");
+      setStudyUnit(studyUnit);
+    }
+
+    function openStoriesScreen() {
+      navigate("storiesScreen");
+      updateStoryControlsUI();
+      renderStory();
+    }
+
+    // ==================== AUDIO ENGINE (Web Audio API) ====================
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    const MELODY_NOTES = [
+      523.25, 659.25, 783.99, 659.25,
+      587.33, 698.46, 880.00, 698.46,
+      493.88, 587.33, 783.99, 587.33,
+      523.25, 659.25, 783.99, 1046.50
+    ];
+
+    function playBgmNote() {
+      if (!bgmEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const freq = MELODY_NOTES[bgmStep % MELODY_NOTES.length];
+      bgmStep++;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.032, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.6);
+    }
+
+    function toggleBGM() {
+      ensureAudioContext();
+      bgmEnabled = !bgmEnabled;
+      const icon = document.getElementById("bgmIcon");
+      const label = document.getElementById("bgmLabel");
+      const btn = document.getElementById("bgmToggleBtn");
+
+      if (bgmEnabled) {
+        icon.textContent = "🎶";
+        label.textContent = "Nhạc: Bật";
+        btn.classList.add("bg-pink-100", "border-pink-400");
+        if (!bgmInterval) {
+          playBgmNote();
+          bgmInterval = setInterval(playBgmNote, 480);
+        }
+      } else {
+        icon.textContent = "🎵";
+        label.textContent = "Nhạc: Tắt";
+        btn.classList.remove("bg-pink-100", "border-pink-400");
+        if (bgmInterval) {
+          clearInterval(bgmInterval);
+          bgmInterval = null;
+        }
+      }
+    }
+
+    function toggleSFX() {
+      sfxEnabled = !sfxEnabled;
+      const icon = document.getElementById("sfxIcon");
+      const label = document.getElementById("sfxLabel");
+      if (sfxEnabled) {
+        icon.textContent = "🔊";
+        label.textContent = "Âm: Bật";
+      } else {
+        icon.textContent = "🔇";
+        label.textContent = "Âm: Tắt";
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    function playSFX(type) {
+      if (!sfxEnabled) return;
+      ensureAudioContext();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === "correct") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.08);
+        osc.frequency.setValueAtTime(783.99, now + 0.16);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.36);
+      } else if (type === "wrong") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(160, now + 0.25);
+        gain.gain.setValueAtTime(0.045, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } else if (type === "tick") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, now);
+        gain.gain.setValueAtTime(0.025, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      }
+    }
+
+    // ==================== SPEECH SYNTHESIS (UK / US) ====================
+    function speakText(text, lang = "en-US") {
+      if (!sfxEnabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = lang;
+        utter.rate = 0.92;
+        utter.pitch = 1.02;
+
+        const voices = window.speechSynthesis.getVoices();
+        let matched = voices.find(v => v.lang === lang);
+        if (!matched) {
+          const prefix = lang.split("-")[0];
+          matched = voices.find(v => v.lang.startsWith(lang)) || voices.find(v => v.lang.startsWith(prefix));
+        }
+        if (matched) utter.voice = matched;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        console.warn("Speech error:", e);
+      }
+    }
+
+    function replayCurrentQuizAudio() {
+      const q = questions[currentIndex];
+      if (!q) return;
+      speakText(q.en, "en-US");
+    }
+
+    // ==================== QUIZ LOGIC ====================
+    function initQuizCounts() {
+      document.getElementById("count-all").textContent = `${VOCAB_DATA.length} từ`;
+      document.getElementById("count-unit1").textContent = `${VOCAB_DATA.filter(x => x.deck === "unit1").length} từ`;
+      document.getElementById("count-unit2").textContent = `${VOCAB_DATA.filter(x => x.deck === "unit2").length} từ`;
+    }
+
+    function updateOptionStyles(selector, attr, activeValue) {
+      document.querySelectorAll(selector).forEach(btn => {
+        const isActive = btn.getAttribute(attr) === activeValue;
+        if (isActive) {
+          btn.classList.add("border-rose-400", "bg-pink-100", "shadow-sm");
+          btn.classList.remove("border-pink-200/70", "bg-white/75");
+        } else {
+          btn.classList.remove("border-rose-400", "bg-pink-100", "shadow-sm");
+          btn.classList.add("border-pink-200/70", "bg-white/75");
+        }
+      });
+    }
+
+    document.querySelectorAll(".deck-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedDeck = btn.getAttribute("data-deck");
+        updateOptionStyles(".deck-btn", "data-deck", selectedDeck);
+      });
+    });
+
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedMode = btn.getAttribute("data-mode");
+        updateOptionStyles(".mode-btn", "data-mode", selectedMode);
+      });
+    });
+
+    document.querySelectorAll(".count-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedCount = btn.getAttribute("data-count");
+        updateOptionStyles(".count-btn", "data-count", selectedCount);
+      });
+    });
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function clearQuizTimers() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      if (nextQuestionTimeout) { clearTimeout(nextQuestionTimeout); nextQuestionTimeout = null; }
+    }
+
+    function startQuiz(customList = null) {
+      ensureAudioContext();
+
+      let pool = customList
+        ? customList
+        : selectedDeck === "all"
+          ? VOCAB_DATA
+          : VOCAB_DATA.filter(w => w.deck === selectedDeck);
+
+      pool = shuffle(pool);
+      if (!customList && selectedCount !== "all") {
+        const n = parseInt(selectedCount, 10);
+        pool = pool.slice(0, Math.min(n, pool.length));
+      }
+
+      questions = pool;
+      currentIndex = 0;
+      rightCount = 0;
+      wrongCount = 0;
+      timeoutCount = 0;
+      wrongItems = [];
+
+      document.getElementById("scoreRight").textContent = "0";
+      document.getElementById("scoreWrong").textContent = "0";
+      document.getElementById("qTotal").textContent = questions.length;
+
+      navigate("quizScreen");
+      renderQuizQuestion();
+    }
+
+    function retryWrongWords() {
+      if (wrongItems.length === 0) return;
+      startQuiz(wrongItems);
+    }
+
+    function renderQuizQuestion() {
+      clearQuizTimers();
+      isAnswered = false;
+
+      const q = questions[currentIndex];
+      document.getElementById("qIndex").textContent = currentIndex + 1;
+      document.getElementById("qDeckTag").textContent = q.deckName;
+
+      currentDirection = selectedMode === "mixed"
+        ? (Math.random() < 0.5 ? "en-vi" : "vi-en")
+        : selectedMode;
+
+      const dirBadge = document.getElementById("qDirectionBadge");
+      const qWordEl = document.getElementById("questionWord");
+      const replayBtn = document.getElementById("replayAudioBtn");
+
+      if (currentDirection === "en-vi") {
+        dirBadge.textContent = "EN → VI";
+        qWordEl.textContent = q.en;
+        replayBtn.classList.remove("hidden");
+        speakText(q.en, "en-US");
+      } else {
+        dirBadge.textContent = "VI → EN";
+        qWordEl.textContent = q.vi;
+        replayBtn.classList.add("hidden");
+      }
+
+      const otherWords = shuffle(VOCAB_DATA.filter(w => w.en !== q.en)).slice(0, 3);
+      const choices = shuffle([q, ...otherWords]);
+
+      const grid = document.getElementById("optionsGrid");
+      grid.innerHTML = "";
+      choices.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn w-full p-4 rounded-2xl border-2 border-pink-200 bg-white/90 text-rose-900 font-bold text-sm sm:text-base text-left shadow-sm flex items-center gap-3";
+        btn.dataset.en = item.en;
+
+        const letter = ["A", "B", "C", "D"][idx];
+        const label = currentDirection === "en-vi" ? item.vi : item.en;
+
+        btn.innerHTML = `
+          <span class="w-7 h-7 shrink-0 rounded-xl bg-pink-100 text-rose-600 font-extrabold text-xs flex items-center justify-center">${letter}</span>
+          <span class="break-words leading-snug">${label}</span>
+        `;
+        btn.addEventListener("click", () => handleQuizAnswer(item, btn));
+        grid.appendChild(btn);
+      });
+
+      const fb = document.getElementById("feedbackBanner");
+      fb.classList.add("hidden");
+      fb.textContent = "";
+
+      startQuizTimer();
+    }
+
+    function startQuizTimer() {
+      timeRemaining = QUESTION_TIME_MS;
+      lastTickSecond = 5;
+      updateQuizTimerUI();
+
+      timerInterval = setInterval(() => {
+        timeRemaining -= 50;
+        if (timeRemaining <= 0) {
+          timeRemaining = 0;
+          updateQuizTimerUI();
+          clearInterval(timerInterval);
+          timerInterval = null;
+          if (!isAnswered) handleQuizTimeout();
+          return;
+        }
+        const currentSec = Math.ceil(timeRemaining / 1000);
+        if (currentSec <= 2 && currentSec < lastTickSecond) playSFX("tick");
+        lastTickSecond = currentSec;
+        updateQuizTimerUI();
+      }, 50);
+    }
+
+    function updateQuizTimerUI() {
+      const pct = (timeRemaining / QUESTION_TIME_MS) * 100;
+      const bar = document.getElementById("timerBar");
+      const num = document.getElementById("timerNumber");
+      bar.style.width = `${pct}%`;
+      num.textContent = `${(timeRemaining / 1000).toFixed(1)}s`;
+
+      if (timeRemaining <= 2000) {
+        bar.className = "h-full rounded-full bg-gradient-to-r from-rose-500 to-red-500 transition-all duration-75 ease-linear";
+        num.className = "text-red-500 text-sm font-extrabold";
+      } else {
+        bar.className = "h-full rounded-full bg-gradient-to-r from-pink-400 to-rose-500 transition-all duration-75 ease-linear";
+        num.className = "text-rose-600 text-sm font-extrabold";
+      }
+    }
+
+    function lockOptionsAndHighlight(correctEn, chosenBtn = null, isCorrect = false) {
+      document.querySelectorAll(".option-btn").forEach(btn => {
+        btn.disabled = true;
+        if (btn.dataset.en === correctEn) {
+          btn.classList.remove("border-pink-200", "bg-white/90", "text-rose-900");
+          btn.classList.add("border-emerald-400", "bg-emerald-50", "text-emerald-800");
+        } else if (chosenBtn && btn === chosenBtn && !isCorrect) {
+          btn.classList.remove("border-pink-200", "bg-white/90", "text-rose-900");
+          btn.classList.add("border-rose-400", "bg-rose-100", "text-rose-700");
+        } else {
+          btn.classList.add("opacity-60");
+        }
+      });
+    }
+
+    function handleQuizAnswer(selectedItem, btn) {
+      if (isAnswered) return;
+      isAnswered = true;
+      clearQuizTimers();
+
+      const q = questions[currentIndex];
+      const isCorrect = selectedItem.en === q.en;
+      const fb = document.getElementById("feedbackBanner");
+
+      lockOptionsAndHighlight(q.en, btn, isCorrect);
+      if (currentDirection === "vi-en") speakText(q.en, "en-US");
+
+      if (isCorrect) {
+        rightCount++;
+        document.getElementById("scoreRight").textContent = rightCount;
+        playSFX("correct");
+        fb.className = "rounded-2xl p-3 text-center text-sm sm:text-base font-bold bg-emerald-100 text-emerald-700 border border-emerald-200";
+        fb.textContent = `🎉 Chính xác! ${q.en} = ${q.vi}`;
+      } else {
+        wrongCount++;
+        wrongItems.push(q);
+        document.getElementById("scoreWrong").textContent = wrongCount;
+        playSFX("wrong");
+        fb.className = "rounded-2xl p-3 text-center text-sm sm:text-base font-bold bg-rose-100 text-rose-700 border border-rose-200";
+        fb.textContent = `❌ Chưa đúng! Đáp án: ${q.en} = ${q.vi}`;
+      }
+      scheduleNextQuestion();
+    }
+
+    function handleQuizTimeout() {
+      isAnswered = true;
+      const q = questions[currentIndex];
+      timeoutCount++;
+      wrongCount++;
+      wrongItems.push(q);
+      document.getElementById("scoreWrong").textContent = wrongCount;
+
+      lockOptionsAndHighlight(q.en);
+      playSFX("wrong");
+      if (currentDirection === "vi-en") speakText(q.en, "en-US");
+
+      const fb = document.getElementById("feedbackBanner");
+      fb.className = "rounded-2xl p-3 text-center text-sm sm:text-base font-bold bg-amber-100 text-amber-800 border border-amber-200";
+      fb.textContent = `⏰ Hết giờ! Đáp án: ${q.en} = ${q.vi}`;
+
+      scheduleNextQuestion();
+    }
+
+    function scheduleNextQuestion() {
+      nextQuestionTimeout = setTimeout(() => {
+        currentIndex++;
+        if (currentIndex < questions.length) {
+          renderQuizQuestion();
+        } else {
+          showQuizResults();
+        }
+      }, 1250);
+    }
+
+    function showQuizResults() {
+      navigate("resultScreen");
+      const total = questions.length;
+      const acc = total > 0 ? Math.round((rightCount / total) * 100) : 0;
+
+      document.getElementById("resAccuracy").textContent = `${acc}%`;
+      document.getElementById("resRight").textContent = rightCount;
+      document.getElementById("resWrong").textContent = wrongCount - timeoutCount;
+      document.getElementById("resTimeout").textContent = timeoutCount;
+
+      const emoji = document.getElementById("resultEmoji");
+      const msg = document.getElementById("resultMessage");
+      if (acc >= 90) {
+        emoji.textContent = "👑";
+        msg.textContent = "Xuất sắc! Bạn đã thuộc gần như toàn bộ từ vựng!";
+      } else if (acc >= 70) {
+        emoji.textContent = "🎉";
+        msg.textContent = "Làm tốt lắm! Ôn thêm vài từ sai là hoàn hảo!";
+      } else {
+        emoji.textContent = "💪";
+        msg.textContent = "Cố gắng thêm chút nữa nhé! Làm lại các từ sai để nhớ lâu hơn!";
+      }
+
+      const retryBtn = document.getElementById("retryWrongBtn");
+      const wrongContainer = document.getElementById("wrongListContainer");
+      const wrongList = document.getElementById("wrongList");
+
+      if (wrongItems.length > 0) {
+        retryBtn.classList.remove("hidden");
+        wrongContainer.classList.remove("hidden");
+        document.getElementById("wrongCountLabel").textContent = wrongItems.length;
+        wrongList.innerHTML = "";
+
+        wrongItems.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between gap-3 bg-white/90 border border-pink-200 rounded-2xl p-3";
+          row.innerHTML = `
+            <div>
+              <div class="font-bold text-rose-900">${item.en}</div>
+              <div class="text-sm text-rose-500 font-medium">${item.vi}</div>
+            </div>
+            <button type="button" class="shrink-0 w-9 h-9 rounded-xl bg-pink-100 hover:bg-pink-200 text-rose-600 flex items-center justify-center transition" title="Nghe phát âm">
+              🔊
+            </button>
+          `;
+          row.querySelector("button").addEventListener("click", () => speakText(item.en, "en-US"));
+          wrongList.appendChild(row);
+        });
+      } else {
+        retryBtn.classList.add("hidden");
+        wrongContainer.classList.add("hidden");
+      }
+    }
+
+    // ==================== 3. STUDY BY UNIT LOGIC ====================
+    function setStudyUnit(unit) {
+      studyUnit = unit;
+      const t1 = document.getElementById("studyTabUnit1");
+      const t2 = document.getElementById("studyTabUnit2");
+
+      if (unit === "unit1") {
+        t1.className = "px-4 py-1.5 rounded-xl text-sm font-bold transition bg-rose-500 text-white shadow-sm";
+        t2.className = "px-4 py-1.5 rounded-xl text-sm font-bold transition text-rose-600 hover:bg-pink-50";
+      } else {
+        t2.className = "px-4 py-1.5 rounded-xl text-sm font-bold transition bg-rose-500 text-white shadow-sm";
+        t1.className = "px-4 py-1.5 rounded-xl text-sm font-bold transition text-rose-600 hover:bg-pink-50";
+      }
+      renderStudyCards();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function renderStudyCards() {
+      const keyword = (document.getElementById("studySearchInput").value || "").trim().toLowerCase();
+      const grid = document.getElementById("studyCardsGrid");
+
+      const filtered = VOCAB_DATA.filter(item => {
+        const itemUnit = item.unit || item.deck;
+        if (itemUnit !== studyUnit) return false;
+        if (!keyword) return true;
+        return item.en.toLowerCase().includes(keyword) || item.vi.toLowerCase().includes(keyword);
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full glass-card rounded-3xl p-8 text-center text-rose-500 font-semibold">
+            Không tìm thấy từ vựng phù hợp với "${escapeHtml(keyword)}".
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <article class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center flex-wrap gap-2">
+                  <h3 class="text-xl font-bold text-rose-900">${item.en}</h3>
+                  ${item.pos ? `<span class="px-2 py-0.5 rounded-lg bg-pink-100 text-rose-600 text-xs font-bold">${item.pos}</span>` : ""}
+                </div>
+                <div class="text-base font-bold text-rose-600 mt-1">${item.vi}</div>
+                ${item.note ? `<div class="text-xs text-rose-400 font-semibold mt-0.5">💡 ${item.note}</div>` : ""}
+              </div>
+            </div>
+
+            <!-- UK / US Audio Buttons -->
+            <div class="flex items-center gap-2 mt-3">
+              <button type="button" onclick="speakText('${escapeHtml(item.en)}', 'en-GB')"
+                class="px-3 py-1.5 rounded-xl bg-white hover:bg-pink-50 border border-pink-200 text-rose-700 text-xs font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
+                <img src="https://flagcdn.com/w40/gb.png" alt="UK" class="flag-icon" /> <span>UK</span>
+              </button>
+              <button type="button" onclick="speakText('${escapeHtml(item.en)}', 'en-US')"
+                class="px-3 py-1.5 rounded-xl bg-white hover:bg-pink-50 border border-pink-200 text-rose-700 text-xs font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
+                <img src="https://flagcdn.com/w40/us.png" alt="US" class="flag-icon" /> <span>US</span>
+              </button>
+            </div>
+          </div>
+
+          ${item.exEn ? `
+          <!-- Example Box -->
+          <div class="bg-rose-50/90 border border-pink-200/70 rounded-2xl p-3.5 mt-1">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-sm font-bold text-rose-900 leading-snug">${item.exEn}</p>
+              <button type="button" onclick="speakText('${escapeHtml(item.exEn)}', 'en-US')"
+                title="Nghe câu ví dụ"
+                class="shrink-0 w-7 h-7 rounded-lg bg-white hover:bg-pink-100 border border-pink-200 text-rose-600 flex items-center justify-center text-xs transition active:scale-95">
+                🔊
+              </button>
+            </div>
+            <p class="text-xs text-rose-600 font-medium mt-1">${item.exVi || ""}</p>
+          </div>
+          ` : ""}
+        </article>
+      `).join("");
+    }
+
+    // ==================== 4. BILINGUAL STORIES LOGIC ====================
+    function setStory(key) {
+      activeStoryKey = key;
+      updateStoryControlsUI();
+      renderStory();
+    }
+
+    function setStoryMode(mode) {
+      storyMode = mode;
+      updateStoryControlsUI();
+      renderStory();
+    }
+
+    function setStoryAccent(accent) {
+      storyAccent = accent;
+      updateStoryControlsUI();
+    }
+
+    function updateStoryControlsUI() {
+      const t1 = document.getElementById("storyTab1");
+      const t2 = document.getElementById("storyTab2");
+      const mBi = document.getElementById("storyModeBi");
+      const mEn = document.getElementById("storyModeEn");
+      const aUK = document.getElementById("storyAccentUK");
+      const aUS = document.getElementById("storyAccentUS");
+
+      const activeTab = "p-3.5 rounded-2xl border-2 border-rose-400 bg-pink-100 text-rose-900 text-left font-bold transition shadow-sm";
+      const idleTab = "p-3.5 rounded-2xl border-2 border-pink-200 bg-white/80 text-rose-600 hover:bg-pink-50 text-left font-bold transition";
+      t1.className = activeStoryKey === "unit1" ? activeTab : idleTab;
+      t2.className = activeStoryKey === "unit2" ? activeTab : idleTab;
+
+      const activePill = "px-3 py-1.5 rounded-xl text-xs font-bold transition bg-rose-500 text-white shadow-sm";
+      const idlePill = "px-3 py-1.5 rounded-xl text-xs font-bold transition text-rose-600 hover:bg-pink-50";
+      mBi.className = storyMode === "bilingual" ? activePill : idlePill;
+      mEn.className = storyMode === "en" ? activePill : idlePill;
+
+      const activeAcc = "px-3 py-1 rounded-xl text-xs font-bold transition bg-rose-500 text-white shadow-sm flex items-center gap-1.5";
+      const idleAcc = "px-3 py-1 rounded-xl text-xs font-bold transition text-rose-600 hover:bg-pink-50 flex items-center gap-1.5";
+      aUK.className = storyAccent === "en-GB" ? activeAcc : idleAcc;
+      aUS.className = storyAccent === "en-US" ? activeAcc : idleAcc;
+    }
+
+    function highlightStoryWords(text, highlights) {
+      if (!highlights || highlights.length === 0) return text;
+      const sorted = [...highlights].sort((a, b) => b.length - a.length);
+      const escaped = sorted.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      const regex = new RegExp(`\\b(${escaped.join("|")})\\b`, "gi");
+      return text.replace(regex, match => `<span class="vocab-hl" onclick="speakText('${escapeHtml(match)}', storyAccent)">${match}</span>`);
+    }
+
+    function renderStory() {
+      const story = STORIES_DATA[activeStoryKey];
+      const container = document.getElementById("storyContent");
+      if (!story) return;
+
+      container.innerHTML = story.paragraphs.map((p, idx) => `
+        <article class="glass-card rounded-3xl p-5 sm:p-6">
+          <div class="flex items-start justify-between gap-3 mb-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-pink-100 text-rose-600 text-xs font-bold">Đoạn ${idx + 1}</span>
+            <button type="button" onclick="speakText('${escapeHtml(p.en)}', storyAccent)"
+              class="shrink-0 px-3 py-1 rounded-xl bg-white hover:bg-pink-50 border border-pink-200 text-rose-600 text-xs font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
+              <span>🔊</span> <span>Nghe đoạn này</span>
+            </button>
+          </div>
+          <p class="text-base sm:text-lg font-medium text-rose-950 leading-relaxed">
+            ${highlightStoryWords(p.en, story.highlights)}
+          </p>
+          ${storyMode === "bilingual" ? `
+            <div class="mt-3 pt-3 border-t border-pink-200/70">
+              <p class="text-sm sm:text-base text-rose-700/90 leading-relaxed">${p.vi}</p>
+            </div>
+          ` : ""}
+        </article>
+      `).join("");
+    }
+
+    // ==================== BOOTSTRAP ====================
+    window.addEventListener("load", () => {
+      initQuizCounts();
+      updateOptionStyles(".deck-btn", "data-deck", selectedDeck);
+      updateOptionStyles(".mode-btn", "data-mode", selectedMode);
+      updateOptionStyles(".count-btn", "data-count", selectedCount);
+    });
+  </script>
+</body>
+</html>
